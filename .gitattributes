@@ -1,0 +1,3 @@
+# Store every file byte for byte (no line-ending conversion), so the data files keep their checksums
+# (e.g. synthetic/results/results.csv MD5 aa56811f3602f47e516784d0d2eb5b92) on every platform.
+* -text

@@ -1,0 +1,17 @@
+Synthetic experiment (section 4.2) - environment record
+Recorded: 2026-12-09 20:12:13 +07
+Full sweep (results/results.csv) run: 2026-12-09 15:41; datasets/ exported: 2026-12-09 20:11
+
+Python:     3.15.0
+numpy:      2.5.5
+matplotlib: 3.11.2
+macOS:      26.7.3 (build 25G342), arm64
+
+cc --version:
+  Apple clang version 17.0.0 (clang-1700.6.3.2)
+  Target: arm64-apple-darwin25.6.0
+  Thread model: posix
+  InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+compile: cc -O2 -o unitopk unitopk.c -lm
+
+md5 results/results.csv: aa56811f3602f47e516784d0d2eb5b92

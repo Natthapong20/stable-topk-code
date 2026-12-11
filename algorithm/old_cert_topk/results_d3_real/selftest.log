@@ -1,0 +1,15 @@
+Thm6 (n,k,b,m)=(30,3,10,8) ALG                             got=70         want=70         OK
+Thm6 (n,k,b,m)=(30,3,10,8) LB_const                        got=70         want=70         OK
+Thm6 (n,k,b,m)=(30,3,10,8) b                               got=10         want=10         OK
+Thm6 (n,k,b,m)=(30,3,10,8) b_s (s=2)                       got=10         want=10         OK
+Thm6 (n,k,b,m)=(50,5,20,4) ALG                             got=60         want=60         OK
+Thm6 (n,k,b,m)=(50,5,20,4) LB_const                        got=60         want=60         OK
+Thm6 (n,k,b,m)=(50,5,20,4) b                               got=20         want=20         OK
+Thm6 (n,k,b,m)=(50,5,20,4) b_s (s=2)                       got=20         want=20         OK
+Prop7 CERT-TOPK queries                                    got=14         want=14         OK
+Prop7 OPT*                                                 got=1          want=1          OK
+counterexample b                                           got=101        want=101        OK
+counterexample CERT-TOPK                                   got=4          want=4          OK
+counterexample OPT*                                        got=2          want=2          OK
+random instances: 1600 runs, violations: {'invalid': 0, 'Q>(m-1)b': 0, 'Q>(m-1)b_s': 0, 'queried non-AMBIG (Lemma 3)': 0, "queried non-AMBIG (Lemma 3')": 0, 'Q>Thm3': 0, 'OPT*>ALG': 0, 'invalid with s=|F|': 0}
+SELFTEST PASSED

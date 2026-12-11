@@ -1,0 +1,33 @@
+# macOS junk
+.DS_Store
+._*
+__MACOSX/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Compiled binary of synthetic/unitopk.c (rebuild with cc/gcc, see README)
+synthetic/unitopk
+synthetic/unitopk.exe
+*.o
+
+# Large synthetic datasets (~180 MB): rebuild with `python synthetic/export_dataset.py --all`
+synthetic/datasets/*
+!synthetic/datasets/example_baseline_seed0.csv
+
+# Outputs written when the scripts are run from the repository root (see README)
+synthetic/figs/
+synthetic/results/results_quick.csv
+synthetic/results/summary_quick.csv
+/results_param.csv
+/fig_scaling.png
+/results_d3_real/
+
+# Paper drafts and Office files are kept outside this repository
+*.docx
+*.pdf
+~$*.docx
+~$*
