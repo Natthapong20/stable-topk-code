@@ -6,13 +6,14 @@
 |---|---|
 | Section III and Table I: instability of the LLM scores | `paper_code/instability_stats_d3.py` with `data_real_d3/d3_main_n300_vary_T.csv` |
 | Section VII-A, Fig. 1 and Table II: synthetic experiment, i.i.d. queries | `synthetic/iid/` |
+| Section VI: Lemmas 1–2 and Theorems 1–2 (numeric checks of the analysis) | `paper_code/scripts/check_theorem2_iid.py` |
 | Section VII-B and Fig. 2: synthetic experiment, non-uniform version distribution P | `synthetic/nonuniform/` |
 
 All other files are earlier versions and are not used in the current paper:
 - **`synthetic/` (top level):** the first synthetic experiment, which sampled versions without replacement. Its `synthetic/synth.py` is still needed, because `iid/` and `nonuniform/` import its instance generator.
 - **`algorithm/old_cert_topk/`:** the CERT-TOPK algorithm.
 - **`algorithm/uni_topk.py`:** a finite-population implementation of UNI-TOPK.
-- **`paper_code/table1_rerun.py`, `paper_code/make_fig.py` and `paper_code/scripts/`:** checks written for earlier drafts.
+- **`paper_code/table1_rerun.py`, `paper_code/make_fig.py` and the rest of `paper_code/scripts/`:** checks written for earlier drafts. This includes `check_math_numeric.py`, which checks the earlier version of the analysis, the one with the cap of M versions per candidate.
 
 **Reproducibility.** The `iid/` and `nonuniform/` sweeps were re-run on Windows with Python 3.11, numpy 2.4.6 and
 gcc 16.2. Q, correct and full matched the stored results in **8,699 of 8,700 runs**: 4,499 of 4,500 for i.i.d. and
@@ -155,9 +156,18 @@ The other scripts overwrite stored files:
 - `make_fig_iid.py` and `make_fig_P.py` overwrite the stored figures.
 - `analyze_attr.py` overwrites `results_P.csv`.
 
-`analyze_iid.py` compares against the earlier run and reads its results as `../results.json`, `../results_grid.json`
-and `../results_nprop.json`. These files are not in this repository; the same runs are stored as
-`synthetic/results/results.csv`.
+To analyse the i.i.d. run inside this repository, use `analyze_iid_standalone.py`. It writes no files; it only prints to the screen.
+
+```bash
+cd synthetic/iid
+python analyze_iid_standalone.py               # optional argument: path to the earlier run's CSV
+```
+
+It reads `results_iid.json` and, for the comparison columns (mean Q of the earlier run and the i.i.d./old ratio),
+the earlier without-replacement run from `../results/results.csv`. Its numbers are identical to the stored
+`analysis_output.txt`; this was checked on 14 Dec 2026. The original `analyze_iid.py` is kept for the record but
+does not run here, because it expects the earlier run as `../results.json`, `../results_grid.json` and
+`../results_nprop.json`, which are not in this repository.
 
 ### `synthetic/` (earlier experiment, sampling without replacement)
 
@@ -215,7 +225,8 @@ Checked on Windows with numpy 2.4.6:
 | `instability_stats_d3.py` | **Used in the current paper.** Section III and Table I: number of unstable resumes, distribution of the largest change, ε, ties and distinct values of the mean score, and the k with a strict gap at the cut. Needs pandas | `python paper_code/instability_stats_d3.py` (reads `data_real_d3/d3_main_n300_vary_T.csv` by default) |
 | `table1_rerun.py` | Independent pure-Python re-run of Table I (real data), written from the paper's Algorithm 1. It matches every digit for seeds 0–29 and counts how often the probabilistic intervals tighten the deterministic one (0 times at d = 3) | `python paper_code/table1_rerun.py data_real_d3/d3_main_n300_vary_T.csv` (about 20 min, including a 2,000-run stability check) |
 | `make_fig.py` | Draws Fig. 1 (`fig_scaling.png`, written to the current folder). Needs numpy and matplotlib. Input is either a folder holding the cloud run's JSON files (not included here) or a CSV with a `param` column | see below |
-| `scripts/check_math_numeric.py` | Numeric checks of the analysis: union bound, N_C / N_H, the Theorem 2 example, the O-form, and the M = 7 containment | `python paper_code/scripts/check_math_numeric.py` |
+| `scripts/check_theorem2_iid.py` | **Used in the current paper.** Section VI: numeric checks of the analysis with independent draws from P and no cap M. It covers the union bound of Theorem 1, N_H ≥ N_C, the elementary fact and step (ii) in the proof of Theorem 2, and the example after Theorem 2 (bound (7) = 4,235,850; exhaustive scoring at d = 60 ≈ 3.5×10²⁰). It prints `ALL PASS` when every check holds. Pure Python | `python paper_code/scripts/check_theorem2_iid.py` (about 1 minute) |
+| `scripts/check_math_numeric.py` | Numeric checks of the **earlier** version of the analysis, the one with the cap of M versions per candidate: union bound, N_C / N_H, the Theorem 2 example, the O-form, and the M = 7 containment. Not used in the current paper | `python paper_code/scripts/check_math_numeric.py` |
 | `scripts/check_real_data.py` | Real-data numbers quoted in the paper | `python paper_code/scripts/check_real_data.py data_real_d3/d3_main_n300_vary_T.csv` |
 | `scripts/check_synthetic.py` | Synthetic numbers quoted in the paper: counts, means, bound ratios, slopes, δ | `python paper_code/scripts/check_synthetic.py synthetic/results/results.csv` |
 | `scripts/check_fig1_data.py` | The means, mean bounds and slopes plotted in Fig. 1 | `python paper_code/scripts/check_fig1_data.py synthetic/results/results.csv` |
