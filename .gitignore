@@ -9,9 +9,11 @@ __pycache__/
 .venv/
 venv/
 
-# Compiled binary of synthetic/unitopk.c (rebuild with cc/gcc, see README)
+# Compiled binaries (rebuild with cc/gcc, see README)
+*.exe
 synthetic/unitopk
-synthetic/unitopk.exe
+synthetic/iid/unitopk_iid
+synthetic/nonuniform/unitopk_attr
 *.o
 
 # Large synthetic datasets (~180 MB): rebuild with `python synthetic/export_dataset.py --all`

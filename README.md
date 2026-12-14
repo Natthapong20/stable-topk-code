@@ -1,5 +1,30 @@
 # Stable top-k selection of LLM-scored candidates (UNI-TOPK)
 
+## Files used in the paper (Dec 2026 version)
+
+| Part of the paper | Files |
+|---|---|
+| Section III and Table I: instability of the LLM scores | `paper_code/instability_stats_d3.py` with `data_real_d3/d3_main_n300_vary_T.csv` |
+| Section VII-A, Fig. 1 and Table II: synthetic experiment, i.i.d. queries | `synthetic/iid/` |
+| Section VII-B and Fig. 2: synthetic experiment, non-uniform version distribution P | `synthetic/nonuniform/` |
+
+All other files are earlier versions and are not used in the current paper:
+- **`synthetic/` (top level):** the first synthetic experiment, which sampled versions without replacement. Its `synthetic/synth.py` is still needed, because `iid/` and `nonuniform/` import its instance generator.
+- **`algorithm/old_cert_topk/`:** the CERT-TOPK algorithm.
+- **`algorithm/uni_topk.py`:** a finite-population implementation of UNI-TOPK.
+- **`paper_code/table1_rerun.py`, `paper_code/make_fig.py` and `paper_code/scripts/`:** checks written for earlier drafts.
+
+**Reproducibility.** The `iid/` and `nonuniform/` sweeps were re-run on Windows with Python 3.11, numpy 2.4.6 and
+gcc 16.2. Q, correct and full matched the stored results in **8,699 of 8,700 runs**: 4,499 of 4,500 for i.i.d. and
+4,200 of 4,200 for non-uniform P.
+- **The one difference:** i.i.d., `n_prop`, n = 400, seed 240.
+  - On that machine the instance-generation step (`synth.instance`, which uses numpy's random generator) produced a different instance for this seed, probably because of the different numpy version.
+  - The original sampling-without-replacement program also differs from the macOS result for this seed only, which points to the instance and not to the C code.
+  - Both versions of the run returned the correct top-k and stayed under the bound.
+- **Recommendation:** use **numpy ≥ 2.5** to reproduce every run exactly.
+
+## About the project
+
 Code, data and experiment results for a research project on choosing the top-k job candidates when a large
 language model (LLM) does the scoring.
 
@@ -16,9 +41,12 @@ UNI-TOPK keeps an interval for each candidate and only queries the two candidate
 returns the correct top-k with probability at least 1 − δ. Its query bound does not grow with d, except through
 the cap of M = 2^d − 1 versions per candidate.
 
-**The experiments.** There are two:
+**The experiments.**
 - **Real data (d = 3):** 300 resumes, each scored by Llama 3.1 8B in all 8 versions (2,400 LLM calls).
-- **Synthetic data (d = 20):** 4,500 runs, of which 4,200 are distinct.
+- **Synthetic data (d = 20):** three versions.
+  - **I.i.d. queries (`synthetic/iid/`):** 4,500 runs, of which 4,200 are distinct.
+  - **Non-uniform version distribution P (`synthetic/nonuniform/`):** 4,200 runs.
+  - **Earlier experiment:** sampling without replacement, 4,500 runs.
 
 Some comments and the per-folder notes (`synthetic/README.md`, `data_real_d3/d3_summary.md`,
 `algorithm/old_cert_topk/results_d3_real/summary_th.md`) are written in Thai.
@@ -30,8 +58,10 @@ Some comments and the per-folder notes (`synthetic/README.md`, `data_real_d3/d3_
 | `data_real_d3/` | Real-data experiment with d = 3: the scripts that sampled the resumes and called the LLM, all their outputs, and the console log of the main run |
 | `algorithm/` | Reference Python implementation of UNI-TOPK (`uni_topk.py`) |
 | `algorithm/old_cert_topk/` | CERT-TOPK, the deterministic predecessor of UNI-TOPK, and its results on the real data (`results_d3_real/`) |
-| `synthetic/` | Synthetic experiment with d = 20: generator, C implementation of the algorithm, sweep runner, plots, results, and one example dataset |
-| `paper_code/` | Scripts that reproduce or check the numbers, Table I and Fig. 1 of the paper draft |
+| `synthetic/iid/` | Synthetic experiment with i.i.d. queries (used in the paper): C program, driver, sweep, analysis, figure and results |
+| `synthetic/nonuniform/` | Synthetic experiment with a non-uniform version distribution P (used in the paper): C program, driver, sweep, analysis, figure and results |
+| `synthetic/` | Earlier synthetic experiment with d = 20, sampling without replacement: generator (`synth.py`, also used by `iid/` and `nonuniform/`), C implementation, sweep runner, plots, results, and one example dataset |
+| `paper_code/` | `instability_stats_d3.py` (Section III and Table I of the current paper), plus scripts that reproduce or check numbers of earlier drafts |
 
 ### `data_real_d3/`
 
@@ -104,7 +134,32 @@ LLM's reasoning. The first names are the attribute values that were swapped into
   The second command writes a new `results_d3_real/` folder in the current directory. It is listed in `.gitignore`, so it does not overwrite the stored results.
 - **`old_cert_topk/results_d3_real/`:** stored output of `cert_topk_d3_real_2026-11-06.py` on the real data (6 Nov 2026). It contains `rows.json`, `run.log`, `selftest.log`, and `summary_th.md` (Thai). The paths written inside `summary_th.md` refer to the original project folders, not to this repository.
 
-### `synthetic/`
+### `synthetic/iid/` and `synthetic/nonuniform/` (used in the paper)
+
+Each folder has its own `README.md`, which describes the model, the results and the files. Both reuse the instances
+of `synthetic/synth.py`: the same seeds, true scores and unstable candidates.
+
+```bash
+cd synthetic/iid
+gcc -O3 -o unitopk_iid unitopk_iid.c -lm      # Windows: produces unitopk_iid.exe, which the driver also finds
+python sweep_iid.py 100 my_results_iid.json    # 4,500 runs, about 30 min on 2 cores
+
+cd ../nonuniform
+gcc -O3 -o unitopk_attr unitopk_attr.c -lm
+python sweep_attr.py 100 my_results_P.json     # 4,200 runs, about 45 min on 2 cores
+```
+
+Give the sweeps a new output name, as above, so that the stored `results_iid.json` and `results_P.json` are kept.
+
+The other scripts overwrite stored files:
+- `make_fig_iid.py` and `make_fig_P.py` overwrite the stored figures.
+- `analyze_attr.py` overwrites `results_P.csv`.
+
+`analyze_iid.py` compares against the earlier run and reads its results as `../results.json`, `../results_grid.json`
+and `../results_nprop.json`. These files are not in this repository; the same runs are stored as
+`synthetic/results/results.csv`.
+
+### `synthetic/` (earlier experiment, sampling without replacement)
 
 The parameters are swept one at a time from a baseline of n = 500, k = 10, Δ = 0.1, s = 100, ε = 5,
 δ = 0.01 and d = 20. Details are in `synthetic/README.md` (Thai).
@@ -112,7 +167,7 @@ The parameters are swept one at a time from a baseline of n = 500, k = 10, Δ = 
 | File | What it is |
 |---|---|
 | `synth.py` | Builds one synthetic instance from a seed, runs the C binary, and computes the Theorem 2 bound (`full`) |
-| `unitopk.c` | The algorithm in C. It uses its own SplitMix64 random generator, so results are the same on every platform |
+| `unitopk.c` | The algorithm in C. It uses its own SplitMix64 random generator, so the C program gives the same output for the same input on every platform. The instances themselves come from numpy, which can differ for a rare seed between numpy versions (see Reproducibility at the top) |
 | `run_sweeps.py` | Runs every sweep (100 seeds per point, 300 for n with s = n/5) and writes `results/results.csv`. Runs that are already done are skipped |
 | `plot_results.py` | Writes `figs/synthetic_results.png` and `results/summary.csv` |
 | `export_dataset.py` | Writes the synthetic instances as CSV (one row per candidate) |
@@ -144,15 +199,20 @@ python export_dataset.py --all               # every instance, one CSV per sweep
 python export_dataset.py --sweep s eps       # only some sweeps
 ```
 
-The instances are rebuilt from their seeds with the same code the experiment used, so they match
-`results/results.csv` run for run. Checked on 11 Dec 2026:
-- Rebuilding the `s` sweep on Windows gave a file byte-identical to the original `datasets/s.csv` from macOS.
-- A Windows build of `unitopk.c` reproduced Q and the bound of the macOS runs for baseline seeds 0–2.
+The instances are rebuilt from their seeds with the same code the experiment used. With the same numpy version
+they match `results/results.csv` run for run. With another numpy version a rare seed can give a different instance
+(see Reproducibility at the top).
+
+Checked on Windows with numpy 2.4.6:
+- **11 Dec 2026:** rebuilding the `s` sweep gave a file byte-identical to the original `datasets/s.csv` from macOS.
+- **11 Dec 2026:** a Windows build of `unitopk.c` reproduced Q and the bound of the macOS runs for baseline seeds 0–2.
+- **14 Dec 2026:** for `n_prop`, n = 400, seed 240, the instance differs and Q differs (62,130 here against 55,326 on macOS). The neighbouring seeds 239 and 241 match.
 
 ### `paper_code/`
 
 | File | What it is | How to run, from the repository root |
 |---|---|---|
+| `instability_stats_d3.py` | **Used in the current paper.** Section III and Table I: number of unstable resumes, distribution of the largest change, ε, ties and distinct values of the mean score, and the k with a strict gap at the cut. Needs pandas | `python paper_code/instability_stats_d3.py` (reads `data_real_d3/d3_main_n300_vary_T.csv` by default) |
 | `table1_rerun.py` | Independent pure-Python re-run of Table I (real data), written from the paper's Algorithm 1. It matches every digit for seeds 0–29 and counts how often the probabilistic intervals tighten the deterministic one (0 times at d = 3) | `python paper_code/table1_rerun.py data_real_d3/d3_main_n300_vary_T.csv` (about 20 min, including a 2,000-run stability check) |
 | `make_fig.py` | Draws Fig. 1 (`fig_scaling.png`, written to the current folder). Needs numpy and matplotlib. Input is either a folder holding the cloud run's JSON files (not included here) or a CSV with a `param` column | see below |
 | `scripts/check_math_numeric.py` | Numeric checks of the analysis: union bound, N_C / N_H, the Theorem 2 example, the O-form, and the M = 7 containment | `python paper_code/scripts/check_math_numeric.py` |
@@ -179,11 +239,18 @@ python paper_code/make_fig.py results_param.csv
   - `algorithm/old_cert_topk/*`
   - `paper_code/table1_rerun.py`
   - `paper_code/scripts/check_*.py`
-- numpy:
+- numpy (version 2.5 or later to reproduce every synthetic run exactly):
   - `algorithm/uni_topk.py`
   - `synthetic/*.py`
-- numpy and matplotlib: `synthetic/plot_results.py` and `paper_code/make_fig.py`.
-- A C compiler for `synthetic/unitopk.c`.
+  - `synthetic/iid/*.py`
+  - `synthetic/nonuniform/*.py`
+- numpy and matplotlib:
+  - `synthetic/plot_results.py`
+  - `synthetic/iid/make_fig_iid.py`
+  - `synthetic/nonuniform/make_fig_P.py`
+  - `paper_code/make_fig.py`
+- pandas: `paper_code/instability_stats_d3.py`.
+- A C compiler for `synthetic/unitopk.c`, `synthetic/iid/unitopk_iid.c` and `synthetic/nonuniform/unitopk_attr.c`.
 - Ollama and the packages listed above, only for re-running the LLM experiment in `data_real_d3/`.
 
 ## Data source
