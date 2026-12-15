@@ -1,0 +1,50 @@
+[
+ {
+  "setting": "base",
+  "full_mean": 100254.26,
+  "noC_mean": 664452.86,
+  "ratio": 6.627677068286176,
+  "median_ratio": 12.40187460608438,
+  "runs": 100
+ },
+ {
+  "setting": "Delta=0.02",
+  "full_mean": 6685860.0,
+  "noC_mean": 52778406.82,
+  "ratio": 7.89403409882947,
+  "median_ratio": 17.780397197216026,
+  "runs": 100
+ },
+ {
+  "setting": "Delta=0.03",
+  "full_mean": 2852137.42,
+  "noC_mean": 22530268.28,
+  "ratio": 7.8994329382628425,
+  "median_ratio": 17.390134172404444,
+  "runs": 100
+ },
+ {
+  "setting": "Delta=0.05",
+  "full_mean": 999271.06,
+  "noC_mean": 7687914.3,
+  "ratio": 7.693522416230086,
+  "median_ratio": 16.98251231997273,
+  "runs": 100
+ },
+ {
+  "setting": "Delta=0.1",
+  "full_mean": 235459.8,
+  "noC_mean": 1770729.0,
+  "ratio": 7.520302828763127,
+  "median_ratio": 17.358931229253354,
+  "runs": 100
+ },
+ {
+  "setting": "Delta=0.2",
+  "full_mean": 54893.22,
+  "noC_mean": 407620.0,
+  "ratio": 7.425689365644792,
+  "median_ratio": 16.956816861800476,
+  "runs": 100
+ }
+]

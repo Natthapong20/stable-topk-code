@@ -1,7 +1,7 @@
 # Synthetic experiment with a non-uniform version distribution P (14 Dec 2026)
 
 **Purpose.** The analysis covers any distribution P over versions. The first i.i.d. rerun (`../iid`) used only the uniform P.
-This experiment checks the theory when P is not uniform, as the advisor asked on 14 Dec.
+This experiment checks the theory when P is not uniform.
 
 ## Model
 - **Versions.** A version is v ∈ {0,1}^20: d = 20 binary irrelevant attributes, |𝒱| = 2^20. Each query draws v ~ P independently.
@@ -22,7 +22,10 @@ This experiment checks the theory when P is not uniform, as the advisor asked on
 - **LLM calls with caching.** The LLM is deterministic, so a repeated (candidate, version) pair needs no new call.
   `llm_calls` is the number of distinct (i, v) pairs queried, counted exactly with a hash set.
 
-## Results (4,200 runs, `analysis_output.txt`)
+## Results (3,600 distinct runs, `analysis_output.txt`)
+`results_P.json` and `analysis_output.txt` count 4,200 runs. The ε, δ and s sweeps repeat the base setting
+for h = 0.45 and for the mixture, so 600 of the runs are repeats with identical results.
+
 - **Overall.** 0 wrong top-k and 0 runs above the bound. bound/queries ≥ 9.5 in every run.
 - **Changing P (base setting).** n = 500, k = 10, s = 100, ε = 5, δ = 0.01, Δ_min = 0.1; 100 seeds per P.
 

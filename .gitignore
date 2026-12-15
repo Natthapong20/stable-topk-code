@@ -14,6 +14,10 @@ venv/
 synthetic/unitopk
 synthetic/iid/unitopk_iid
 synthetic/nonuniform/unitopk_attr
+synthetic/ablation/unitopk_full
+synthetic/ablation/unitopk_noC
+real_d3/unitopk_real
+real_d3/unitopk_real_noC
 *.o
 
 # Large synthetic datasets (~180 MB): rebuild with `python synthetic/export_dataset.py --all`
@@ -27,6 +31,9 @@ synthetic/results/summary_quick.csv
 /results_param.csv
 /fig_scaling.png
 /results_d3_real/
+
+# Kept on the local machine only
+paper_code/scripts/check_anonymity.py
 
 # Paper drafts and Office files are kept outside this repository
 *.docx

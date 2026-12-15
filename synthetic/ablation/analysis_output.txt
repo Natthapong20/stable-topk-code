@@ -1,0 +1,10 @@
+noC runs 600 wrong 0 above Thm2 bound of full alg 299
+setting          full mean      noC mean ratio means  median paired  noC stable % full stable %
+base               100,254       664,453         6.6           12.4           80%           25%
+Delta=0.02       6,685,860    52,778,407         7.9           17.8           81%           25%
+Delta=0.03       2,852,137    22,530,268         7.9           17.4           81%           26%
+Delta=0.05         999,271     7,687,914         7.7           17.0           81%           27%
+Delta=0.1          235,460     1,770,729         7.5           17.4           81%           29%
+Delta=0.2           54,893       407,620         7.4           17.0           81%           30%
+full slope in Delta -2.08
+noC slope in Delta -2.11

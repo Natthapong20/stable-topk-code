@@ -1,0 +1,11 @@
+n=300 s=57 eps=42.0 k with Delta>0 (k<=30): [18, 19, 20, 24, 25]
+k=18 Delta=1.25 full wrong=0 meanQ=258,785 calls mean=1028 min=1024 max=1029
+k=18 Delta=1.25 noC  wrong=0 meanQ=4,278,529 calls mean=1029 min=1027 max=1029
+k=19 Delta=1.25 full wrong=0 meanQ=663,892 calls mean=1028 min=1026 max=1029
+k=19 Delta=1.25 noC  wrong=0 meanQ=1,383,649 calls mean=1029 min=1027 max=1029
+k=20 Delta=4.50 full wrong=0 meanQ=60,128 calls mean=1028 min=1026 max=1029
+k=20 Delta=4.50 noC  wrong=0 meanQ=534,947 calls mean=1029 min=1028 max=1029
+k=24 Delta=1.75 full wrong=0 meanQ=158,620 calls mean=1029 min=1027 max=1029
+k=24 Delta=1.75 noC  wrong=0 meanQ=3,749,232 calls mean=1029 min=1028 max=1029
+k=25 Delta=1.25 full wrong=0 meanQ=584,365 calls mean=1562 min=1548 max=1576
+k=25 Delta=1.25 noC  wrong=0 meanQ=19,512,391 calls mean=1611 min=1601 max=1614

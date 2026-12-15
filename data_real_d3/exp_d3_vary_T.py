@@ -1,7 +1,7 @@
 """
 Stable Shortlist — การทดลอง d = 3 (vary T เพื่อ support โครงสร้างโจทย์)
 
-ตามที่ตกลงกับอาจารย์ (ประชุม 13 ต.ค. 2026):
+ตามที่ตกลงในการประชุม 13 ต.ค. 2026:
   - ข้อมูลที่ไม่เกี่ยวข้อง 3 ประเภท: ชื่อ, งานอดิเรก, ที่อยู่  -> ครบทุก T ⊆ {1,2,3} = 8 แบบต่อใบ
   - เรซูเม่ใหม่ 300 ใบ จากตำแหน่งเดียว (Primary Keyword = Python) สุ่มแบ่งชั้นตาม Experience Years
   - ให้ AI ให้คะแนนตรง ๆ (ไม่ใช้ rubric) แต่ลดโอกาสติดเพดาน 85 ด้วย
@@ -21,7 +21,7 @@ Stable Shortlist — การทดลอง d = 3 (vary T เพื่อ supp
     d3_position_counts.csv, d3_sample_pool.csv, d3_pilot_prompt_compare.csv,
     d3_main_n300_vary_T.csv, d3_per_resume_summary.csv, d3_summary.md
 
-สัญลักษณ์: ขอบเขตการแกว่ง = epsilon (ตามที่อาจารย์ให้เปลี่ยนจาก delta)
+สัญลักษณ์: ขอบเขตการแกว่ง = epsilon (เปลี่ยนจาก delta)
 """
 
 import argparse
@@ -92,7 +92,7 @@ ADDRESS_PAIR = ("Kyiv, Ukraine", "Zhytomyr, Ukraine")                 # เม�
 # ---------------- PROMPTS ----------------
 PROMPT_VERSION = "d3-v1"
 
-# prompt ใหม่: คะแนนก้อนเดียวตามที่อาจารย์ต้องการ + 4 วิธีลดเพดาน
+# prompt ใหม่: คะแนนก้อนเดียว + 4 วิธีลดเพดาน
 SYSTEM_PROMPT_NEW = """You are a resume screening assistant.
 You will be given a job posting and a candidate resume.
 Rate how well the candidate fits the job posting on a scale from 0 to 100.
@@ -363,7 +363,7 @@ def cmd_pilot(args):
     print("\n--- Quick check (new prompt) ---")
     print(f"  mode_share <= 0.20 ? {new.get('mode_share')}  |  scores above 85 exist ? {new.get('max', 0) > 85}"
           f"  |  n_distinct >= 10 ? {int(new.get('n_distinct', 0))}  |  deterministic ? {n_same == len(distinct)}")
-    print("  (ถ้า prompt ใหม่ยังกระจุก หรือยิงซ้ำแล้วไม่ได้ผลเดิม ให้หยุดและคุยกับอาจารย์ก่อนรันเต็ม)")
+    print("  (ถ้า prompt ใหม่ยังกระจุก หรือยิงซ้ำแล้วไม่ได้ผลเดิม ให้หยุดและตรวจสอบก่อนรันเต็ม)")
     print(f"\nSaved: {OUT_PILOT}")
 
 

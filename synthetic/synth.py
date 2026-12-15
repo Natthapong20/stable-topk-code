@@ -1,4 +1,4 @@
-"""Synthetic experiment for UNI-TOPK (advisor meeting 4 Dec 2026).
+"""Synthetic experiment for UNI-TOPK (experiment plan of 4 Dec 2026).
 
 Instance: n true scores in [0, R], every pair at least DELTA apart (sorted uniforms on [0, R-(n-1)DELTA] plus i*DELTA).
 s candidates chosen at random are swingers: a fraction p ~ U(0.1, 0.5) of their M versions differ from the base score,

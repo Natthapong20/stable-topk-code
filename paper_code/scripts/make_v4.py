@@ -6,7 +6,8 @@ import zipfile
 from pathlib import Path
 
 P = Path(__file__).resolve().parents[2]          # <project>/paper
-src, dst = P / 'UNI-TOPK_JCSSE2027_draft_v3.docx', P / 'UNI-TOPK_JCSSE2027_draft_v4.docx'
+v3 = sorted(P.glob('*_draft_v3.docx')); assert len(v3) == 1, 'expected exactly one *_draft_v3.docx'
+src = v3[0]; dst = src.with_name(src.name.replace('_draft_v3.docx', '_draft_v4.docx'))
 old = 'the no-change and Hoeffding intervals are never narrower than the deterministic one,'
 new = 'the no-change and Hoeffding intervals always contain the deterministic one,'
 

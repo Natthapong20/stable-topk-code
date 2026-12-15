@@ -5,9 +5,12 @@
 | Part of the paper | Files |
 |---|---|
 | Section III and Table I: instability of the LLM scores | `paper_code/instability_stats_d3.py` with `data_real_d3/d3_main_n300_vary_T.csv` |
-| Section VII-A, Fig. 1 and Table II: synthetic experiment, i.i.d. queries | `synthetic/iid/` |
 | Section VI: Lemmas 1–2 and Theorems 1–2 (numeric checks of the analysis) | `paper_code/scripts/check_theorem2_iid.py` |
+| Section VII-A and Table II: synthetic experiment, i.i.d. queries | `synthetic/iid/` |
+| Section VII-A, ablation: Algorithm 1 without the no-change interval C_i | `synthetic/ablation/` |
+| Fig. 1 | `synthetic/ablation/fig_scaling_iid_ablation.png`, drawn by `synthetic/ablation/make_fig_iid_ablation.py` from `synthetic/iid/results_iid.json` and `synthetic/ablation/results_noC.json`. It is `synthetic/iid/fig_scaling_iid.png` with the ablation added to panel (c) |
 | Section VII-B and Fig. 2: synthetic experiment, non-uniform version distribution P | `synthetic/nonuniform/` |
+| Section VII-C and Table III: Algorithm 1 on the real d = 3 scores | `real_d3/` with `data_real_d3/d3_main_n300_vary_T.csv` |
 
 All other files are earlier versions and are not used in the current paper:
 - **`synthetic/` (top level):** the first synthetic experiment, which sampled versions without replacement. Its `synthetic/synth.py` is still needed, because `iid/` and `nonuniform/` import its instance generator.
@@ -22,6 +25,9 @@ gcc 16.2. Q, correct and full matched the stored results in **8,699 of 8,700 run
   - On that machine the instance-generation step (`synth.instance`, which uses numpy's random generator) produced a different instance for this seed, probably because of the different numpy version.
   - The original sampling-without-replacement program also differs from the macOS result for this seed only, which points to the instance and not to the C code.
   - Both versions of the run returned the correct top-k and stayed under the bound.
+- **Ablation and real data (re-run on 15 Dec 2026, same machine):**
+  - The 600 runs without C_i matched `synthetic/ablation/results_noC.json` in Q, correct, Q_stable, Q_swing and full.
+  - `real_d3/run_real.py` gave a byte-identical `results_real.json`.
 - **Recommendation:** use **numpy ≥ 2.5** to reproduce every run exactly.
 
 ## About the project
@@ -44,9 +50,11 @@ the cap of M = 2^d − 1 versions per candidate.
 
 **The experiments.**
 - **Real data (d = 3):** 300 resumes, each scored by Llama 3.1 8B in all 8 versions (2,400 LLM calls).
-- **Synthetic data (d = 20):** three versions.
+  - **Algorithm 1 on these scores (`real_d3/`):** 5 values of k × 100 seeds, with and without the no-change interval, 1,000 runs.
+- **Synthetic data (d = 20):**
   - **I.i.d. queries (`synthetic/iid/`):** 4,500 runs, of which 4,200 are distinct.
-  - **Non-uniform version distribution P (`synthetic/nonuniform/`):** 4,200 runs.
+  - **Ablation without the no-change interval (`synthetic/ablation/`):** 600 runs on the same instances as `synthetic/iid/`.
+  - **Non-uniform version distribution P (`synthetic/nonuniform/`):** 4,200 runs, of which 3,600 are distinct.
   - **Earlier experiment:** sampling without replacement, 4,500 runs.
 
 Some comments and the per-folder notes (`synthetic/README.md`, `data_real_d3/d3_summary.md`,
@@ -60,7 +68,9 @@ Some comments and the per-folder notes (`synthetic/README.md`, `data_real_d3/d3_
 | `algorithm/` | Reference Python implementation of UNI-TOPK (`uni_topk.py`) |
 | `algorithm/old_cert_topk/` | CERT-TOPK, the deterministic predecessor of UNI-TOPK, and its results on the real data (`results_d3_real/`) |
 | `synthetic/iid/` | Synthetic experiment with i.i.d. queries (used in the paper): C program, driver, sweep, analysis, figure and results |
+| `synthetic/ablation/` | Ablation on the i.i.d. instances (used in the paper): the C program of `iid/` with a switch that turns off the no-change interval, sweep, analysis, Fig. 1 and results |
 | `synthetic/nonuniform/` | Synthetic experiment with a non-uniform version distribution P (used in the paper): C program, driver, sweep, analysis, figure and results |
+| `real_d3/` | Algorithm 1 and its ablation on the real d = 3 scores of `data_real_d3/` (used in the paper): C program, driver, log and results |
 | `synthetic/` | Earlier synthetic experiment with d = 20, sampling without replacement: generator (`synth.py`, also used by `iid/` and `nonuniform/`), C implementation, sweep runner, plots, results, and one example dataset |
 | `paper_code/` | `instability_stats_d3.py` (Section III and Table I of the current paper), plus scripts that reproduce or check numbers of earlier drafts |
 
@@ -169,6 +179,68 @@ the earlier without-replacement run from `../results/results.csv`. Its numbers a
 does not run here, because it expects the earlier run as `../results.json`, `../results_grid.json` and
 `../results_nprop.json`, which are not in this repository.
 
+### `synthetic/ablation/` (used in the paper)
+
+This ablation measures what the no-change interval C_i saves.
+- **The program.** `unitopk_iid_ablate.c` is `synthetic/iid/unitopk_iid.c` with one switch. Compiled with `-DNOC`, it
+  skips C_i, so every candidate uses the Hoeffding interval H_i from its first answer, as in LUCB. Everything else is
+  unchanged: δ_x, the box o_i ± ε, the choice of the pair and the stopping rule. The only other change is a higher
+  query cap (4×10¹⁰ instead of 4×10⁹), which no run reaches. Compiled without `-DNOC`, it gives the same results as
+  `unitopk_iid.c` on all 600 instances (checked 15 Dec 2026).
+- **The runs.** Only the version without C_i is run: the base setting (100 seeds) and the even-spacing gap sweep
+  (Δ = 0.02–0.2, 100 seeds each), on the same instances and seeds as `synthetic/iid/`. The numbers of the full
+  algorithm come from `../iid/results_iid.json`.
+- **Result.** All 600 runs return the true top-k. Without C_i the mean query count is 6.6 times higher at the base
+  setting (median over paired seeds 12.4) and 7.4–7.9 times higher across the gap sweep. Stable candidates take about 80%
+  of the queries without C_i, against 25–30% with it. Details are in `synthetic/ablation/README.md` and `analysis_output.txt`.
+
+Run the scripts from `synthetic/ablation/`, because they read and write files in the current folder:
+
+```bash
+cd synthetic/ablation
+gcc -O3 -o unitopk_full unitopk_iid_ablate.c -lm         # Algorithm 1 (Windows: unitopk_full.exe)
+gcc -O3 -DNOC -o unitopk_noC unitopk_iid_ablate.c -lm    # without the no-change interval
+python ablate.py                                         # quick check: base setting, seed 0, both programs
+python sweep_ablate.py                                   # 600 runs, about 1.5 h on 2 cores; overwrites results_noC.json
+python analyze_ablate.py                                 # prints the table in analysis_output.txt; overwrites ablation_summary.json
+python make_fig_iid_ablation.py                          # Fig. 1; overwrites fig_scaling_iid_ablation.png
+```
+
+- **Imports.** `ablate.py` takes its instances from `../iid/synth_iid.py`, which in turn imports `../synth.py`.
+- **Stored files.** The last three scripts overwrite the stored files. To keep them, work in a copy of the repository
+  or restore them afterwards with `git checkout -- synthetic/ablation`.
+- **Comparing a re-run.** `results_noC.json` also stores each run's time (`sec`), so a re-run never matches it byte
+  for byte. Compare the other fields instead.
+
+### `real_d3/` (used in the paper)
+
+This folder runs Algorithm 1 on the 2,400 real scores in `data_real_d3/d3_main_n300_vary_T.csv`.
+- **Setting.**
+  - P is uniform on the 8 versions, and every query draws a version independently.
+  - s = 57 and ε = 42 are computed from the data: the number of unstable resumes and the largest deviation from the base score.
+  - δ = 0.01.
+  - k takes the five values k ≤ 30 with a strict gap at the cut: 18, 19, 20, 24 and 25.
+  - Each k is run with 100 seeds, once with the full algorithm and once without C_i (`-DNOC`, as in `synthetic/ablation/`).
+- **Correctness.** The true top-k is known from the 8 scores of every resume, so each run is checked.
+- **LLM calls.** `llm_calls` is the number of distinct (resume, version) pairs drawn, not counting the base version,
+  whose score is already known. Exhaustive scoring costs 300 × 7 = 2,100 calls.
+- **Result.** All 1,000 runs return the true top-k, with 1,028–1,562 LLM calls on average. Without C_i the LLM calls
+  barely change, but the query count rises by a factor of 2 to 33. The per-k table is in `real_d3/README.md`.
+
+```bash
+cd real_d3
+gcc -O3 -o unitopk_real unitopk_real.c -lm               # Algorithm 1 (Windows: unitopk_real.exe)
+gcc -O3 -DNOC -o unitopk_real_noC unitopk_real.c -lm     # without the no-change interval
+python run_real.py                                       # 1,000 runs, about 1 h in one process; overwrites results_real.json
+```
+
+- **Input.** `run_real.py` reads `../data_real_d3/d3_main_n300_vary_T.csv` by default. Another CSV and the number
+  of seeds can be given as `python run_real.py path/to/file.csv 100`.
+- **Packages.** It needs numpy and pandas.
+- **Output.** It prints the lines stored in `real.log` and writes `results_real.json`. A re-run on Windows on
+  15 Dec 2026 gave a byte-identical `results_real.json` (MD5 `13136a9f9c69d83a7addcd033fe4968b`), so after a re-run
+  `git status` shows no change.
+
 ### `synthetic/` (earlier experiment, sampling without replacement)
 
 The parameters are swept one at a time from a baseline of n = 500, k = 10, Δ = 0.1, s = 100, ε = 5,
@@ -231,7 +303,7 @@ Checked on Windows with numpy 2.4.6:
 | `scripts/check_synthetic.py` | Synthetic numbers quoted in the paper: counts, means, bound ratios, slopes, δ | `python paper_code/scripts/check_synthetic.py synthetic/results/results.csv` |
 | `scripts/check_fig1_data.py` | The means, mean bounds and slopes plotted in Fig. 1 | `python paper_code/scripts/check_fig1_data.py synthetic/results/results.csv` |
 | `scripts/extract_docx_text.py` | Extracts the text, including equations, from a .docx file | `python paper_code/scripts/extract_docx_text.py draft.docx out.txt` |
-| `scripts/check_anonymity.py`, `make_v4.py`, `compare_cloud_json_vs_csv.py`, `run_make_fig.py`, `compare_fig_numbers.py` | Checks on the paper drafts and on the cloud build | Kept as a record. Their default paths assume the original project layout and need files that are not in this repository: the .docx drafts and the cloud JSON results |
+| `scripts/make_v4.py`, `compare_cloud_json_vs_csv.py`, `run_make_fig.py`, `compare_fig_numbers.py` | Checks on the paper drafts and on the cloud build | Kept as a record. Their default paths assume the original project layout and need files that are not in this repository: the .docx drafts and the cloud JSON results |
 
 To draw Fig. 1 from `synthetic/results/results.csv`:
 - Rename the `sweep` column to `param`.
@@ -254,14 +326,23 @@ python paper_code/make_fig.py results_param.csv
   - `algorithm/uni_topk.py`
   - `synthetic/*.py`
   - `synthetic/iid/*.py`
+  - `synthetic/ablation/*.py`
   - `synthetic/nonuniform/*.py`
 - numpy and matplotlib:
   - `synthetic/plot_results.py`
   - `synthetic/iid/make_fig_iid.py`
+  - `synthetic/ablation/make_fig_iid_ablation.py`
   - `synthetic/nonuniform/make_fig_P.py`
   - `paper_code/make_fig.py`
-- pandas: `paper_code/instability_stats_d3.py`.
-- A C compiler for `synthetic/unitopk.c`, `synthetic/iid/unitopk_iid.c` and `synthetic/nonuniform/unitopk_attr.c`.
+- pandas:
+  - `paper_code/instability_stats_d3.py`
+  - `real_d3/run_real.py`, which also needs numpy
+- A C compiler for:
+  - `synthetic/unitopk.c`
+  - `synthetic/iid/unitopk_iid.c`
+  - `synthetic/ablation/unitopk_iid_ablate.c`
+  - `synthetic/nonuniform/unitopk_attr.c`
+  - `real_d3/unitopk_real.c`
 - Ollama and the packages listed above, only for re-running the LLM experiment in `data_real_d3/`.
 
 ## Data source
